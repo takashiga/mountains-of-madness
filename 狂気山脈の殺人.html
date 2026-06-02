@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狂気山脈の殺人</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#04040e;
+  --bg2:#080818;
+  --text:#c8a96e;
+  --text-bright:#e8d0a0;
+  --accent:#1affcc;
+  --accent2:#0a8870;
+  --danger:#ff4040;
+  --danger2:#800000;
+  --muted:#5a4a30;
+  --panel:#0c0c22;
+  --border:#1a1a3a;
+  --san-color:#4af0b0;
+  --hp-color:#f04040;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Noto Serif JP',serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── TITLE SCREEN ── */
+#title-screen{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 60%, #0a0a20 0%, #000008 100%);
+  z-index:100;
+}
+.title-stars{
+  position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #fff 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 10%, #fff 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 50%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 80%, #fff 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 20%, #fff 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 90%, #fff 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 55%, #fff 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 85%, rgba(255,255,255,0.7) 0%, transparent 100%);
+  pointer-events:none;
+}
+.title-mountain{
+  position:absolute;bottom:0;left:0;right:0;height:40%;
+  background:linear-gradient(to top, #000 0%, transparent 100%);
+  clip-path:polygon(0 100%, 10% 60%, 20% 80%, 35% 30%, 50% 70%, 65% 20%, 80% 55%, 90% 40%, 100% 60%, 100% 100%);
+  background-color:#050510;
+  filter:drop-shadow(0 0 20px #1affcc22);
+}
+.title-content{
+  position:relative;z-index:1;text-align:center;padding:2rem;
+}
+h1.game-title{
+  font-size:clamp(2rem,5vw,3.5rem);
+  color:#fff;
+  text-shadow:0 0 30px #1affcc88, 0 0 60px #1affcc44;
+  letter-spacing:0.15em;
+  margin-bottom:0.5rem;
+  line-height:1.3;
+}
+.title-en{
+  font-size:0.9rem;
+  color:var(--accent2);
+  letter-spacing:0.3em;
+  margin-bottom:2rem;
+}
+.title-tagline{
+  color:var(--muted);
+  font-size:0.95rem;
+  margin-bottom:3rem;
+  font-style:italic;
+}
+.btn{
+  background:transparent;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  padding:0.8rem 2.5rem;
+  font-family:inherit;
+  font-size:1rem;
+  cursor:pointer;
+  letter-spacing:0.1em;
+  transition:all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+.btn::before{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--accent);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform 0.3s;
+  z-index:-1;
+}
+.btn:hover::before{transform:scaleX(1);}
+.btn:hover{color:#000;}
+.btn-danger{border-color:var(--danger);color:var(--danger);}
+.btn-danger::before{background:var(--danger);}
+
+/* ── CHAR CREATE ── */
+#char-create-screen{
+  position:fixed;inset:0;
+  display:none;
+  background:var(--bg2);
+  overflow-y:auto;
+  z-index:90;
+}
+.char-wrap{
+  max-width:700px;margin:0 auto;padding:3rem 1.5rem;
+}
+.char-wrap h2{
+  color:var(--text-bright);font-size:1.5rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:0.8rem;margin-bottom:2rem;
+  letter-spacing:0.1em;
+}
+.form-group{margin-bottom:1.8rem;}
+.form-group label{
+  display:block;color:var(--accent);
+  font-size:0.85rem;letter-spacing:0.15em;
+  margin-bottom:0.5rem;
+}
+.form-group input{
+  width:100%;
+  background:#0a0a20;
+  border:1px solid var(--border);
+  color:var(--text-bright);
+  padding:0.7rem 1rem;
+  font-family:inherit;
+  font-size:1rem;
+  outline:none;
+  transition:border-color 0.3s;
+}
+.form-group input:focus{border-color:var(--accent);}
+.prof-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:0.8rem;
+}
+.prof-card{
+  border:1px solid var(--border);
+  padding:1rem;
+  cursor:pointer;
+  transition:all 0.3s;
+  background:#060616;
+}
+.prof-card:hover,.prof-card.selected{
+  border-color:var(--accent);
+  background:#0a0a28;
+  box-shadow:0 0 15px #1affcc22;
+}
+.prof-card h3{color:var(--text-bright);font-size:0.95rem;margin-bottom:0.4rem;}
+.prof-card p{color:var(--muted);font-size:0.78rem;line-height:1.5;}
+.skill-preview{
+  margin-top:1.5rem;
+  border:1px solid var(--border);
+  padding:1rem;
+  background:#060616;
+  display:none;
+}
+.skill-preview h4{color:var(--accent);font-size:0.8rem;letter-spacing:0.1em;margin-bottom:0.8rem;}
+.skill-row{
+  display:flex;align-items:center;gap:0.8rem;
+  margin-bottom:0.5rem;
+}
+.skill-name{color:var(--text);font-size:0.85rem;width:80px;}
+.skill-bar{flex:1;height:6px;background:#111130;border-radius:3px;}
+.skill-fill{height:100%;border-radius:3px;background:var(--accent2);transition:width 0.5s;}
+.skill-val{color:var(--muted);font-size:0.8rem;width:35px;text-align:right;}
+
+/* ── GAME SCREEN ── */
+#game-screen{
+  display:none;
+  min-height:100vh;
+  flex-direction:column;
+}
+
+/* Status Bar */
+#status-bar{
+  position:sticky;top:0;z-index:50;
+  background:#04040e;
+  border-bottom:1px solid var(--border);
+  padding:0.6rem 1rem;
+  display:flex;align-items:center;gap:1rem;
+  flex-wrap:wrap;
+}
+.stat-item{
+  display:flex;align-items:center;gap:0.4rem;
+  font-size:0.85rem;
+}
+.stat-label{color:var(--muted);font-size:0.75rem;letter-spacing:0.1em;}
+.stat-san{color:var(--san-color);}
+.stat-hp{color:var(--hp-color);}
+.stat-clue{color:#a0a0ff;}
+.san-bar-wrap,.hp-bar-wrap{
+  width:80px;height:6px;
+  background:#111130;border-radius:3px;
+}
+.san-bar,.hp-bar{height:100%;border-radius:3px;transition:width 0.6s;}
+.san-bar{background:var(--san-color);}
+.hp-bar{background:var(--hp-color);}
+#clue-btn{
+  margin-left:auto;
+  background:transparent;
+  border:1px solid #303068;
+  color:#a0a0ff;
+  padding:0.3rem 0.8rem;
+  font-family:inherit;
+  font-size:0.8rem;
+  cursor:pointer;
+  transition:border-color 0.3s;
+}
+#clue-btn:hover{border-color:#a0a0ff;}
+
+/* Clue Panel */
+#clue-panel{
+  background:#060616;
+  border-bottom:1px solid var(--border);
+  padding:1rem 1.5rem;
+  display:none;
+}
+#clue-panel h3{
+  color:#a0a0ff;font-size:0.85rem;
+  letter-spacing:0.15em;margin-bottom:0.8rem;
+}
+.clue-entry{
+  border-left:2px solid #303068;
+  padding:0.5rem 0.8rem;
+  margin-bottom:0.5rem;
+  background:#08081a;
+}
+.clue-entry h4{color:var(--text-bright);font-size:0.9rem;margin-bottom:0.2rem;}
+.clue-entry p{color:var(--muted);font-size:0.8rem;line-height:1.5;}
+.no-clues{color:var(--muted);font-size:0.85rem;font-style:italic;}
+
+/* Scene Area */
+#scene-wrap{
+  max-width:750px;
+  margin:0 auto;
+  padding:2rem 1.5rem;
+  width:100%;
+}
+#scene-chapter{
+  font-size:0.75rem;
+  color:var(--accent2);
+  letter-spacing:0.2em;
+  margin-bottom:0.5rem;
+}
+#scene-title{
+  font-size:1.4rem;
+  color:var(--text-bright);
+  margin-bottom:1.5rem;
+  border-left:3px solid var(--accent2);
+  padding-left:0.8rem;
+  line-height:1.4;
+}
+#scene-text{
+  line-height:2;
+  font-size:0.97rem;
+  color:var(--text);
+  min-height:6rem;
+  margin-bottom:2rem;
+}
+#scene-text p{margin-bottom:1rem;}
+#scene-text .speech{
+  color:var(--text-bright);
+  border-left:2px solid var(--muted);
+  padding:0.3rem 0.8rem;
+  margin:0.8rem 0;
+  font-style:italic;
+}
+#scene-text .flavor{color:var(--muted);font-size:0.88rem;}
+#scene-text .san-loss{
+  color:var(--danger);
+  font-weight:bold;
+  font-size:0.9rem;
+}
+#scene-text .clue-found{
+  color:#a0a0ff;
+  font-size:0.88rem;
+  border:1px solid #303068;
+  padding:0.3rem 0.8rem;
+  display:inline-block;
+  margin:0.3rem 0;
+}
+
+/* Choices */
+#choices{display:flex;flex-direction:column;gap:0.7rem;}
+.choice-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:0.8rem 1.2rem;
+  font-family:inherit;
+  font-size:0.93rem;
+  cursor:pointer;
+  text-align:left;
+  transition:all 0.25s;
+  line-height:1.5;
+  position:relative;
+}
+.choice-btn::before{
+  content:'▷ ';
+  color:var(--accent2);
+  font-size:0.8rem;
+}
+.choice-btn:hover{
+  border-color:var(--accent2);
+  background:#0a0a22;
+  color:var(--text-bright);
+  transform:translateX(4px);
+}
+.choice-btn:disabled{
+  opacity:0.35;cursor:not-allowed;
+  transform:none;
+}
+.choice-btn.skill-check::after{
+  content:attr(data-skill);
+  position:absolute;right:0.8rem;top:50%;transform:translateY(-50%);
+  font-size:0.72rem;color:var(--accent2);
+  border:1px solid var(--accent2);
+  padding:0.1rem 0.4rem;
+  letter-spacing:0.05em;
+}
+
+/* Roll Result Overlay */
+#roll-overlay{
+  position:fixed;inset:0;
+  background:#000000cc;
+  display:none;
+  align-items:center;justify-content:center;
+  z-index:200;
+}
+.roll-box{
+  background:#080820;
+  border:1px solid var(--accent);
+  padding:2rem 3rem;
+  text-align:center;
+  min-width:300px;
+}
+.roll-box h3{color:var(--muted);font-size:0.8rem;letter-spacing:0.2em;margin-bottom:1rem;}
+.roll-dice{font-size:2.5rem;color:var(--text-bright);margin-bottom:0.5rem;}
+.roll-skill{color:var(--muted);font-size:0.85rem;margin-bottom:1rem;}
+.roll-result{font-size:1.4rem;font-weight:bold;margin-bottom:1.5rem;}
+.roll-success{color:var(--accent);}
+.roll-fail{color:var(--danger);}
+
+/* SAN effect */
+@keyframes sanShake{
+  0%,100%{transform:translate(0);}
+  10%{transform:translate(-4px,2px);}
+  20%{transform:translate(4px,-2px);}
+  30%{transform:translate(-3px,3px);}
+  40%{transform:translate(3px,-1px);}
+  50%{transform:translate(-2px,4px);}
+  60%{transform:translate(4px,2px);}
+  70%{transform:translate(-2px,-3px);}
+  80%{transform:translate(3px,1px);}
+  90%{transform:translate(-1px,-2px);}
+}
+@keyframes sanFlash{
+  0%,100%{background:var(--bg);}
+  30%{background:#1a0000;}
+  60%{background:#0a0000;}
+}
+.san-effect{
+  animation:sanShake 0.5s, sanFlash 0.6s;
+}
+
+/* Ending Screen */
+#ending-screen{
+  display:none;
+  min-height:100vh;
+  align-items:center;justify-content:center;
+  flex-direction:column;
+  padding:2rem;
+  text-align:center;
+}
+.ending-type{
+  font-size:0.8rem;color:var(--muted);
+  letter-spacing:0.3em;margin-bottom:0.5rem;
+}
+.ending-title{
+  font-size:2rem;
+  margin-bottom:1.5rem;
+  line-height:1.3;
+}
+.ending-good .ending-title{color:var(--accent);}
+.ending-normal .ending-title{color:var(--text-bright);}
+.ending-bad .ending-title{color:#aaa;}
+.ending-dead .ending-title{color:var(--danger);}
+.ending-insane .ending-title{color:#c080ff;}
+.ending-cult .ending-title{color:#ff8020;}
+.ending-text{
+  max-width:600px;
+  line-height:1.9;
+  color:var(--text);
+  margin-bottom:2rem;
+  font-size:0.95rem;
+}
+.ending-stats{
+  border:1px solid var(--border);
+  padding:1rem 2rem;
+  margin-bottom:2rem;
+  display:inline-flex;gap:2rem;
+  font-size:0.85rem;
+}
+.ending-stats span{color:var(--muted);}
+.ending-stats strong{color:var(--text-bright);}
+
+.hidden{display:none!important;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#060616;}
+::-webkit-scrollbar-thumb{background:#1a1a3a;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent2);}
+
+/* Typing cursor */
+.typing-cursor{
+  display:inline-block;
+  width:2px;height:1em;
+  background:var(--text);
+  animation:blink 0.8s infinite;
+  vertical-align:text-bottom;
+  margin-left:2px;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+@media(max-width:600px){
+  h1.game-title{font-size:1.8rem;}
+  #scene-wrap{padding:1.2rem 1rem;}
+  .prof-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TITLE SCREEN ═══ -->
+<div id="title-screen">
+  <div class="title-stars"></div>
+  <div class="title-mountain"></div>
+  <div class="title-content">
+    <h1 class="game-title">狂気山脈の殺人</h1>
+    <p class="title-en">MURDER AT THE MOUNTAINS OF MADNESS</p>
+    <p class="title-tagline">真実を知った者は、正気を保てるだろうか</p>
+    <button class="btn" onclick="showCharCreate()">ゲームを始める</button>
+  </div>
+</div>
+
+<!-- ═══ CHARACTER CREATE ═══ -->
+<div id="char-create-screen">
+  <div class="char-wrap">
+    <h2>── 探索者の登録 ──</h2>
+    <div class="form-group">
+      <label>探索者の名前</label>
+      <input type="text" id="player-name" placeholder="名前を入力…" maxlength="20">
+    </div>
+    <div class="form-group">
+      <label>職業を選択</label>
+      <div class="prof-grid">
+        <div class="prof-card" data-prof="doctor" onclick="selectProf(this)">
+          <h3>医師</h3>
+          <p>医学と人体に精通。負傷した仲間を助け、遺体から手がかりを読み取る。</p>
+        </div>
+        <div class="prof-card" data-prof="archaeologist" onclick="selectProf(this)">
+          <h3>考古学者</h3>
+          <p>古代文明の解読が得意。文献と遺物から真実を読み取る洞察力を持つ。</p>
+        </div>
+        <div class="prof-card" data-prof="journalist" onclick="selectProf(this)">
+          <h3>記者</h3>
+          <p>人心掌握と情報収集の達人。関係者から証言を引き出す話術を持つ。</p>
+        </div>
+        <div class="prof-card" data-prof="soldier" onclick="selectProf(this)">
+          <h3>軍人</h3>
+          <p>戦闘と危機対処のプロ。いかなる状況でも冷静に生き残る術を知る。</p>
+        </div>
+      </div>
+      <div class="skill-preview" id="skill-preview">
+        <h4>能力値プレビュー</h4>
+        <div id="skill-bars"></div>
+      </div>
+    </div>
+    <button class="btn" id="start-btn" onclick="startGame()" style="width:100%">探索を開始する</button>
+  </div>
+</div>
+
+<!-- ═══ GAME SCREEN ═══ -->
+<div id="game-screen">
+  <div id="status-bar">
+    <div class="stat-item">
+      <span class="stat-label">正気度</span>
+      <div class="san-bar-wrap"><div class="san-bar" id="san-bar" style="width:100%"></div></div>
+      <span class="stat-san" id="san-val">60</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">体力</span>
+      <div class="hp-bar-wrap"><div class="hp-bar" id="hp-bar" style="width:100%"></div></div>
+      <span class="stat-hp" id="hp-val">12</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-clue">手がかり <span id="clue-val">0</span>/6</span>
+    </div>
+    <button id="clue-btn" onclick="toggleClues()">📋 手がかり帳</button>
+  </div>
+  <div id="clue-panel">
+    <h3>収集した手がかり</h3>
+    <div id="clue-list"><p class="no-clues">まだ手がかりを発見していない。</p></div>
+  </div>
+  <div id="scene-wrap">
+    <div id="scene-chapter"></div>
+    <div id="scene-title"></div>
+    <div id="scene-text"></div>
+    <div id="choices"></div>
+  </div>
+</div>
+
+<!-- ═══ ENDING SCREEN ═══ -->
+<div id="ending-screen">
+  <div class="ending-type" id="ending-type"></div>
+  <div class="ending-title" id="ending-title"></div>
+  <div class="ending-text" id="ending-text"></div>
+  <div class="ending-stats" id="ending-stats"></div>
+  <button class="btn" onclick="location.reload()">最初からやり直す</button>
+</div>
+
+<!-- Roll Overlay -->
+<div id="roll-overlay">
+  <div class="roll-box">
+    <h3>スキル判定</h3>
+    <div class="roll-dice" id="roll-dice">⚄</div>
+    <div class="roll-skill" id="roll-skill-text"></div>
+    <div class="roll-result" id="roll-result"></div>
+    <button class="btn" id="roll-close-btn">続ける</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════
+const G = {
+  name: '探索者',
+  prof: 'doctor',
+  san: 60, sanMax: 60,
+  hp: 12, hpMax: 12,
+  clues: new Set(),
+  flags: {},
+  scene: 'prologue',
+  skills: {}
+};
+
+const PROFESSIONS = {
+  doctor:       { label:'医師',       医学:75, 図書館:60, 説得:65, 隠密:40, 戦闘:40 },
+  archaeologist:{ label:'考古学者',   医学:40, 図書館:80, 説得:55, 隠密:60, 戦闘:40 },
+  journalist:   { label:'記者',       医学:30, 図書館:65, 説得:80, 隠密:55, 戦闘:45 },
+  soldier:      { label:'軍人',       医学:45, 図書館:40, 説得:50, 隠密:65, 戦闘:80 }
+};
+
+const CLUE_DATA = {
+  c1:{ title:'クックの血書き',      body:'クックが血で書き残した断片: "機材を——壊した——ハヤ——信じる——な"。完全には読めないが、誰かへの警告のようだ。' },
+  c2:{ title:'不審な薬品ビン',      body:'林博士の荷物から発見した小瓶。ラベルは擦り消されているが、医学知識があれば強力な麻痺毒と判別できる。' },
+  c3:{ title:'古代壁画の銘文',      body:'古代都市の壁画に刻まれた文字の一節: 「裏切り者よ鍵を持ち来たれ。眠れる神は汝の血で目覚めん」。儀式の手引きと見られる。' },
+  c4:{ title:'暗号化された通信記録', body:'基地の無線室に残っていた暗号電文の解読結果。送信先は「銀の夜明け」と署名があり、林博士の名が記されている。' },
+  c5:{ title:'カーターの目撃証言',   body:'写真家カーターの証言: 「出発の夜、林博士がクックの機材室に独りで入るのを見た。一時間後、クックは死んでいた」' },
+  c6:{ title:'林博士の暗号日記',    body:'林博士の日記の隠しページ。「第七の扉が近い。鍵の儀式には生贄と星の位置が必要。クックは気づきすぎた」と書かれている。' }
+};
+
+// ═══════════════════════════════════════════════
+// SCENE DATA
+// ═══════════════════════════════════════════════
+const SCENES = {
+
+// ───── PROLOGUE ─────
+prologue:{
+  chapter:'序章',
+  title:'1930年、アーカム港',
+  text:[
+    `薄霧の立ち込めるアーカム港。[[NAME]]は岸壁に立ち、蒸気船「アルカディア号」を見上げた。`,
+    `ミスカトニック大学のアーミテッジ教授からの電報が届いたのは三日前のことだ。<br><span class="speech">「南極探検隊への参加を依頼する。先行調査隊との連絡が一ヶ月前から途絶えている。安否確認と調査継続が任務だ」</span>`,
+    `隊員は他に四名——生物学者の林博士、写真家のカーター、操縦士のマルティネス、そしてベテランのアーミテッジ教授自身。`,
+    `<span class="flavor">何かがおかしい。その予感は、出港のドラが鳴り響く中でも消えなかった。</span>`
+  ],
+  choices:[
+    { text:'出港した。南大西洋を南へ向かう', target:'ch1_ship' }
+  ]
+},
+
+// ───── CHAPTER 1: SHIP ─────
+ch1_ship:{
+  chapter:'第一章：アルカディア号',
+  title:'事件の夜',
+  text:[
+    `南大西洋。出港から五日目の夜、船内に緊張が走った。`,
+    `機械技師のクックが、エンジンルーム近くの通路で倒れているのを発見されたのだ。彼は翌朝、意識を取り戻すことなく死亡した。`,
+    `アーミテッジ教授は「突然の発作によるもの」と記録した。しかし、クックの顔色と死に様は[[NAME]]の目に引っかかった——あれは心臓発作の顔ではなかった。`
+  ],
+  choices:[
+    { text:'クックの部屋を調べる', target:'cook_room' },
+    { text:'林博士の様子を確認する', target:'observe_hayashi_ship' },
+    { text:'アーミテッジ教授に状況を聞く', target:'ask_armitage' }
+  ],
+  onEnter(){ changeSan(-2); }
+},
+
+cook_room:{
+  chapter:'第一章：アルカディア号',
+  title:'クックの部屋',
+  text:[
+    `クックの個室は荒らされた形跡があった。引き出しが半開きで、床に書類が散乱している。`,
+    `ベッドの下を調べると、血で汚れたメモが見つかった。震える文字で何かが書かれているが、血が滲んで判読困難だ。`,
+    `「機材を——壊した——ハヤ——信じる——な」`,
+    `<span class="clue-found">【手がかり発見】クックの血書き</span>`
+  ],
+  choices:[
+    { text:'引き続き船内を調べる', target:'ship_investigate' },
+    { text:'林博士の部屋を探る', target:'hayashi_room_ship' }
+  ],
+  onEnter(){ addClue('c1'); }
+},
+
+observe_hayashi_ship:{
+  chapter:'第一章：アルカディア号',
+  title:'林博士の観察',
+  text:[
+    `林博士は食堂で静かにコーヒーを飲んでいた。クックが死んだというのに、その表情は穏やかすぎるほど穏やかだ。`,
+    `[[NAME]]が近づくと、彼は微かに笑った。<br><span class="speech">「残念なことでしたね。クックは優秀な技師でした」</span>`,
+    `その言葉には感情がなかった。まるで脚本を読み上げているように。`,
+    `[[NAME]]は彼の手元をさりげなく見た——左手薬指に、奇妙な銀の指輪。八本の触手が絡み合うような紋様が刻まれていた。`
+  ],
+  choices:[
+    { text:'指輪について尋ねる', target:'ask_about_ring' },
+    { text:'クックの部屋を調べる', target:'cook_room' },
+    { text:'林博士の部屋を探る', target:'hayashi_room_ship' }
+  ]
+},
+
+ask_about_ring:{
+  chapter:'第一章：アルカディア号',
+  title:'銀の指輪',
+  text:[
+    `<span class="speech">「この指輪ですか？学生時代の友人からの贈り物です。デザインが気に入って」</span>`,
+    `林はさらりと答えた。しかし一瞬——ほんの一瞬——その目が細くなった。`,
+    `<span class="flavor">嘘をついている。そう確信できる根拠はないが、[[NAME]]はそう感じた。</span>`,
+    `その後、林博士は話題を変え、南極の気候について話し始めた。`
+  ],
+  choices:[
+    { text:'クックの部屋を調べる', target:'cook_room' },
+    { text:'林博士の部屋を探る', target:'hayashi_room_ship' }
+  ]
+},
+
+ask_armitage:{
+  chapter:'第一章：アルカディア号',
+  title:'アーミテッジ教授の証言',
+  text:[
+    `アーミテッジ教授は船室で地図を広げていた。七十歳を超えた老体だが、その目はまだ鋭い。`,
+    `<span class="speech">「クックか。不幸なことだ。だが、われわれは任務を続けなければならない。先行隊の仲間たちが待っている」</span>`,
+    `<span class="speech">「ただ——」と教授は声を落とした。「林博士が昨夜遅くまで甲板にいたのを見た。クックのエンジンルームの近くで。気になるといえば気になる」</span>`
+  ],
+  choices:[
+    { text:'クックの部屋を調べる', target:'cook_room' },
+    { text:'林博士の部屋を探る', target:'hayashi_room_ship' }
+  ]
+},
+
+ship_investigate:{
+  chapter:'第一章：アルカディア号',
+  title:'船内の調査',
+  text:[
+    `[[NAME]]は船内をひそかに調べ歩いた。クックが最後に立ち入った場所を追うと、エンジンルームに行き着く。`,
+    `エンジン制御盤の裏に、小さな傷があった。人為的に配線を切断した痕跡だ。クックはそれを発見し、犯人に気づかれたのかもしれない。`,
+    `さらに廊下の隅に、小さな黄色い結晶が落ちていた。拾い上げると、かすかに甘い香りがした。`
+  ],
+  choices:[
+    { text:'林博士の部屋を探る', target:'hayashi_room_ship' },
+    { text:'第一章を終える（南極へ向かう）', target:'ch1_end' }
+  ]
+},
+
+hayashi_room_ship:{
+  chapter:'第一章：アルカディア号',
+  title:'林博士の荷物',
+  text:[
+    `林博士が食堂にいる隙に、[[NAME]]は彼の個室に忍び込んだ。`,
+    `荷物の中に、ラベルのない小瓶がいくつか隠されていた。透明な液体。わずかに粘度がある。`,
+    `<span class="clue-found">【手がかり発見】不審な薬品ビン</span>`,
+    `さらに引き出しの奥に暗号らしき文字が書かれたノートが——しかし足音が近づき、[[NAME]]は急いで部屋を出た。`
+  ],
+  choices:[
+    { text:'第一章を終える（南極へ向かう）', target:'ch1_end' }
+  ],
+  onEnter(){ addClue('c2'); }
+},
+
+ch1_end:{
+  chapter:'第一章：終幕',
+  title:'氷の大陸へ',
+  text:[
+    `三週間の航海の末、アルカディア号は南極大陸の沿岸に到達した。`,
+    `真っ白な氷原が地平線まで続いている。この先の奥地に——先行隊が消えた、未知の山脈がある。`,
+    `<span class="flavor">寒さで吐く息が白く凍る。それでも、[[NAME]]の背筋を走る悪寒は、気温のせいではなかった。</span>`
+  ],
+  choices:[
+    { text:'基地に向かう', target:'ch2_arrive' }
+  ]
+},
+
+// ───── CHAPTER 2: BASE ─────
+ch2_arrive:{
+  chapter:'第二章：ミスカトニック基地',
+  title:'沈黙の基地',
+  text:[
+    `先行調査隊が設営したはずの基地は、沈黙に包まれていた。`,
+    `テントは立っている。食料もある。しかし人がいない。`,
+    `食堂テントのテーブルには、食べかけの食事がそのまま残っていた。まるで食事の途中で全員が消えてしまったかのように。`,
+    `アーミテッジ教授が低い声で言った。<br><span class="speech">「散り散りに調べよう。何か手がかりを探せ」</span>`
+  ],
+  choices:[
+    { text:'無線室を調べる', target:'radio_room' },
+    { text:'物資倉庫を調べる', target:'storage_room' },
+    { text:'基地の外を調べる', target:'outside_base' }
+  ],
+  onEnter(){ changeSan(-3); }
+},
+
+radio_room:{
+  chapter:'第二章：ミスカトニック基地',
+  title:'無線室の記録',
+  text:[
+    `無線機は正常に機能していた。しかし最後の送受信記録が奇妙だ。`,
+    `先行隊からの最後の通信: 「山脈の向こうに都市を発見。石造りで巨大、明らかに——」そこで途切れている。`,
+    `しかし、それより後に別の通信記録があった。受信者は不明。暗号化されている。解読ソフトを使うと——`,
+    `「銀の夜明けへ。位置を確認。第三の鍵は都市の祭壇に。林」`,
+    `<span class="clue-found">【手がかり発見】暗号化された通信記録</span>`
+  ],
+  choices:[
+    { text:'物資倉庫を調べる', target:'storage_room' },
+    { text:'第二章を終える（山脈へ向かう）', target:'ch2_end' }
+  ],
+  onEnter(){ addClue('c4'); }
+},
+
+storage_room:{
+  chapter:'第二章：ミスカトニック基地',
+  title:'倉庫の惨状',
+  text:[
+    `物資倉庫のドアを開けた瞬間、[[NAME]]は息を呑んだ。`,
+    `床に、先行隊の一人と思われる人物の遺体があった。顔の表情は——言葉では表現できない何かを見た者の顔だった。`,
+    `壁に、引っ搔いたような文字が残されていた。「山脈の向こうは行くな。都市の中で——奴らが——」`,
+    `<span class="san-loss">正気度が2点減少した</span>`
+  ],
+  choices:[
+    { text:'無線室を調べる', target:'radio_room' },
+    { text:'第二章を終える（山脈へ向かう）', target:'ch2_end' }
+  ],
+  onEnter(){ changeSan(-2); }
+},
+
+outside_base:{
+  chapter:'第二章：ミスカトニック基地',
+  title:'基地の外',
+  text:[
+    `基地の周囲を調べると、雪の上に足跡が残っていた。しかし途中でぷつりと消えている。`,
+    `南の方角——山脈の方向——へ向かう足跡が一組だけ、他より新しい。誰かがつい最近、あの山脈へ向かったのだ。`,
+    `カーターが[[NAME]]の隣に立った。<br><span class="speech">「林博士が昨夜、ここに一人で来ていたのを見たの。日記のようなものを持ってた」</span>`,
+    `<span class="clue-found">【手がかり発見】カーターの目撃証言</span>`
+  ],
+  choices:[
+    { text:'無線室を調べる', target:'radio_room' },
+    { text:'第二章を終える（山脈へ向かう）', target:'ch2_end' }
+  ],
+  onEnter(){ addClue('c5'); }
+},
+
+ch2_end:{
+  chapter:'第二章：終幕',
+  title:'狂気山脈の影',
+  text:[
+    `翌朝、マルティネスの操縦する複葉機に乗り込み、隊は山脈へと向かった。`,
+    `高度を上げるにつれ、山脈が姿を現した——地図にない山々。人類の記録に存在しない峰々。その頂は雲の上に消えている。`,
+    `<span class="flavor">あの山脈を見た瞬間、[[NAME]]は確信した。先行隊が消えた理由と、林博士が隠している何かは、あの山脈の向こうにある。</span>`,
+    `<span class="san-loss">正気度が3点減少した</span>`
+  ],
+  choices:[
+    { text:'山脈へ向かう', target:'ch3_fly' }
+  ],
+  onEnter(){ changeSan(-3); }
+},
+
+// ───── CHAPTER 3: MOUNTAINS ─────
+ch3_fly:{
+  chapter:'第三章：狂気山脈',
+  title:'嵐の中へ',
+  text:[
+    `山脈の手前で激しい嵐に遭遇した。マルティネスが機体を必死に制御するが、視界はほぼゼロだ。`,
+    `<span class="speech">「もう限界だ、不時着する！」</span>とマルティネスが叫ぶ。`,
+    `衝撃、暗転——`
+  ],
+  choices:[
+    { text:'目を覚ます', target:'ch3_crash' }
+  ]
+},
+
+ch3_crash:{
+  chapter:'第三章：狂気山脈',
+  title:'不時着',
+  text:[
+    `[[NAME]]は雪の中に横たわっていた。機体は大破しているが、全員が生きている。ただし、燃料は全て失った。`,
+    `眼前に広がる山脈。そしてその向こうの谷に——石造りの構造物が見えた。`,
+    `「都市だ」とアーミテッジ教授が震える声で言った。<br><span class="speech">「あれが——古代の都市だ。先行隊はあそこに行ったに違いない」</span>`,
+    `<span class="san-loss">正気度が3点減少した</span>`,
+    `林博士は何も言わなかった。しかしその目が、その都市に向けられたとき——喜悦の光が宿っていた。`
+  ],
+  choices:[
+    { text:'林博士の日記を探す（隠密判定）', target:'ch3_diary_check', skillCheck:{ skill:'隠密', target:'ch3_diary_success', fail:'ch3_diary_fail' } },
+    { text:'都市へ向かう', target:'ch3_approach' }
+  ],
+  onEnter(){ changeSan(-3); changeHp(-2); }
+},
+
+ch3_diary_check:{ hidden:true,
+  chapter:'', title:'',
+  text:[], choices:[],
+  onEnter(){ triggerSkillCheck('隠密', 'ch3_diary_success','ch3_diary_fail'); }
+},
+ch3_diary_success:{
+  chapter:'第三章：狂気山脈',
+  title:'隠された日記',
+  text:[
+    `林博士が荷物を確認している隙に、[[NAME]]はザックの内ポケットを素早く探った。`,
+    `暗号で書かれた日記——そのページの一つが半端に開いていた。`,
+    `「第七の扉が近い。鍵の儀式には生贄と星の位置が必要。クックは気づきすぎた」`,
+    `<span class="clue-found">【手がかり発見】林博士の暗号日記</span>`
+  ],
+  choices:[
+    { text:'都市へ向かう', target:'ch3_approach' }
+  ],
+  onEnter(){ addClue('c6'); }
+},
+ch3_diary_fail:{
+  chapter:'第三章：狂気山脈',
+  title:'見つかった',
+  text:[
+    `[[NAME]]が林博士のザックに手を伸ばした瞬間——`,
+    `<span class="speech">「何をしているんですか？」</span>`,
+    `林博士が振り返っていた。その目に、初めて明確な敵意が宿っていた。`,
+    `<span class="san-loss">体力が1点減少した（緊張と警戒）</span>`,
+    `日記を入手できなかった。しかし林博士はこちらを警戒し始めた。`
+  ],
+  choices:[
+    { text:'都市へ向かう', target:'ch3_approach' }
+  ],
+  onEnter(){ changeHp(-1); }
+},
+
+ch3_approach:{
+  chapter:'第三章：狂気山脈',
+  title:'都市の入り口',
+  text:[
+    `谷を下り、都市の外縁に辿り着いた。石造りの門が立ちはだかる——高さ二十メートルを超える壁に、無数の彫刻が刻まれている。`,
+    `人でも魚でもない存在。翼を持つ者、無数の触手を持つ者、そして——眠る巨大な何か。`,
+    `[[NAME]]の頭の中に、意味不明な映像が流れ込んできた。暗い深海。無数の声。古い、古い憎悪——`,
+    `<span class="san-loss">正気度が4点減少した</span>`
+  ],
+  choices:[
+    { text:'都市の内部へ入る', target:'ch4_city' }
+  ],
+  onEnter(){ changeSan(-4); }
+},
+
+// ───── CHAPTER 4: CITY ─────
+ch4_city:{
+  chapter:'第四章：古代都市',
+  title:'廃墟の中へ',
+  text:[
+    `都市の内部は暗く、冷たく、そして広大だった。巨大な通路が迷宮のように続いている。`,
+    `先行隊の痕跡が随所に見られた——ランプ、食料缶、そして所々に残された血痕。`,
+    `<span class="speech">「二手に分かれて調べよう」</span>とアーミテッジ教授が指示した。カーターは教授と共に行動するという。`,
+    `林博士は独自に行動すると言って、早足でどこかへ消えた。`
+  ],
+  choices:[
+    { text:'壁画の部屋を調べる', target:'mural_room' },
+    { text:'林博士の後を追う（隠密判定）', target:'follow_hayashi_check', skillCheck:{ skill:'隠密', target:'follow_hayashi', fail:'follow_hayashi_fail' } },
+    { text:'カーターに話しかける', target:'carter_talk' }
+  ]
+},
+
+follow_hayashi_check:{ hidden:true, chapter:'', title:'', text:[], choices:[],
+  onEnter(){ triggerSkillCheck('隠密','follow_hayashi','follow_hayashi_fail'); }
+},
+follow_hayashi:{
+  chapter:'第四章：古代都市',
+  title:'林博士の行動',
+  text:[
+    `[[NAME]]は物陰に隠れながら林博士の後を追った。彼は迷いなく道を進む——まるでここに来たことがあるかのように。`,
+    `辿り着いたのは中央の大広間。林博士は祭壇の前に立ち、ローブのような何かを取り出して、低い声で呟き始めた。`,
+    `言語が判別できない。しかし、その声が響くにつれて、空気が変質していくような感覚があった。`,
+    `林博士はその場に何かを残して立ち去った。[[NAME]]は彼が去った後、祭壇に近づいた——そこに、彼の日記があった。`,
+    `<span class="clue-found">【手がかり発見】林博士の暗号日記（追加）</span>`,
+    `<span class="san-loss">正気度が3点減少した</span>`
+  ],
+  choices:[
+    { text:'壁画の部屋を調べる', target:'mural_room' },
+    { text:'カーターに話しかける', target:'carter_talk' }
+  ],
+  onEnter(){ addClue('c6'); changeSan(-3); }
+},
+follow_hayashi_fail:{
+  chapter:'第四章：古代都市',
+  title:'気づかれた',
+  text:[
+    `角を曲がった瞬間、林博士が振り返っていた。`,
+    `<span class="speech">「尾行とは趣味が悪い。何がしたいんですか？」</span>`,
+    `彼は静かに、しかし冷たい目で[[NAME]]を見た。[[NAME]]は言い訳をして引き下がった。日記は入手できなかった。`
+  ],
+  choices:[
+    { text:'壁画の部屋を調べる', target:'mural_room' },
+    { text:'カーターに話しかける', target:'carter_talk' }
+  ]
+},
+
+mural_room:{
+  chapter:'第四章：古代都市',
+  title:'壁画の部屋',
+  text:[
+    `広大な部屋の四方の壁に、精緻な壁画が刻まれていた。古代の歴史を語るものだと、直感的にわかった。`,
+    `その物語は——宇宙からやって来た存在たちが地球を支配した時代を描いていた。彼らは巨大な都市を築き、そして何らかの理由で眠りについた。`,
+    `最後の壁画には儀式の場面。「眠れる者を起こすには、三つの鍵が必要」と図示されている。`,
+    `そして、最下段に小さな文字で記された一節が——`
+  ],
+  choices:[
+    { text:'文字を解読する（図書館判定）', target:'mural_decipher_check', skillCheck:{ skill:'図書館', target:'mural_decipher', fail:'mural_decipher_fail' } },
+    { text:'その場を離れる', target:'carter_talk' }
+  ],
+  onEnter(){ changeSan(-2); }
+},
+
+mural_decipher_check:{ hidden:true, chapter:'', title:'', text:[], choices:[],
+  onEnter(){ triggerSkillCheck('図書館','mural_decipher','mural_decipher_fail'); }
+},
+mural_decipher:{
+  chapter:'第四章：古代都市',
+  title:'解読された真実',
+  text:[
+    `「裏切り者よ鍵を持ち来たれ。眠れる神は汝の血で目覚めん」`,
+    `つまり——儀式には三つの「鍵」と「生贄の血」が必要ということだ。`,
+    `<span class="clue-found">【手がかり発見】古代壁画の銘文</span>`,
+    `林博士が言っていた「第七の扉」とは、この都市の中心にある何かだ。そして彼は「三つの鍵」のうちの一つをすでに持っているかもしれない。`
+  ],
+  choices:[
+    { text:'カーターに話しかける', target:'carter_talk' }
+  ],
+  onEnter(){ addClue('c3'); }
+},
+mural_decipher_fail:{
+  chapter:'第四章：古代都市',
+  title:'古代文字の壁',
+  text:[
+    `文字は解読できなかった。見慣れない文字体系——人類の言語と断定できないほど異質だ。`,
+    `ただ、繰り返し登場する紋様が一つあった。林博士の指輪に刻まれた、八本の触手のような紋様と同じものが。`
+  ],
+  choices:[
+    { text:'カーターに話しかける', target:'carter_talk' }
+  ]
+},
+
+carter_talk:{
+  chapter:'第四章：古代都市',
+  title:'カーターの告白',
+  text:[
+    `カーターは一人で廊下の端に立ち、震えていた。`,
+    `[[NAME]]が声をかけると、堰を切ったように話し始めた。`,
+    `<span class="speech">「ずっと言おうか迷ってた。船の上で——クックが死んだ夜——林博士がクックの部屋の近くにいるのを見たの。一時間後にクックは死んでた」</span>`,
+    `カーターの目に涙があった。<br><span class="speech">「あの人が殺したんだと思う。でも証拠がなくて……」</span>`,
+    `<span class="clue-found">【手がかり発見】カーターの目撃証言</span>`
+  ],
+  choices:[
+    { text:'全員を集めて林博士に対峙する', target:'ch5_confront' },
+    { text:'まず手がかりを整理してから行動する', target:'ch5_review' }
+  ],
+  onEnter(){ addClue('c5'); }
+},
+
+// ───── CHAPTER 5: TRUTH ─────
+ch5_review:{
+  chapter:'第五章：真相',
+  title:'手がかりの整理',
+  text:[
+    `[[NAME]]はここまでに集めた手がかりを頭の中で整理した。`,
+    `クックの血書き——「ハヤを信じるな」。林博士の薬品——麻痺毒。暗号通信——「銀の夜明け」への連絡。カーターの証言——林博士がクックの部屋の近くにいた。`,
+    `そして壁画の銘文——「眠れる神を目覚めさせる儀式」。林博士はその儀式を完成させるためにここへ来た。`,
+    `クックは計画を知り、殺された。先行隊は——おそらく林博士の行動の「結果」として消えた。`,
+    `今すぐ行動しなければ、次は誰かがやられる。`
+  ],
+  choices:[
+    { text:'林博士に対峙する', target:'ch5_confront' }
+  ]
+},
+
+ch5_confront:{
+  chapter:'第五章：真相',
+  title:'対決',
+  text:[],
+  choices:[],
+  onEnter(){
+    const count = G.clues.size;
+    if(count >= 4){
+      goScene('ch5_confront_strong');
+    } else if(count >= 2){
+      goScene('ch5_confront_weak');
+    } else {
+      goScene('ch5_confront_no_evidence');
+    }
+  }
+},
+
+ch5_confront_strong:{
+  chapter:'第五章：真相',
+  title:'告発',
+  text:[
+    `[[NAME]]は全員を大広間に集め、林博士を指差した。`,
+    `「クックを殺したのはあなただ。証拠がある。血書きに残されたあなたの名前の断片。あなたの荷物の中の麻痺毒。あなたと"銀の夜明け"の間の暗号通信——」`,
+    `林博士の笑みが消えた。しばらくの沈黙の後、彼はゆっくりと立ち上がった。`,
+    `<span class="speech">「…見事です。まさか、ここまで調べ上げるとは」</span>`,
+    `彼の手が何かを取り出した——メスのような刃物。`
+  ],
+  choices:[
+    { text:'取り押さえる（戦闘判定）', target:'final_combat_check', skillCheck:{ skill:'戦闘', target:'end_best', fail:'end_dead' } },
+    { text:'逃げながら脱出する', target:'end_survival' }
+  ]
+},
+
+ch5_confront_weak:{
+  chapter:'第五章：真相',
+  title:'不完全な告発',
+  text:[
+    `[[NAME]]は林博士を前に、集めた手がかりを突きつけた。しかし証拠は不完全だ。`,
+    `<span class="speech">「証拠？状況証拠だけではないですか」</span>と林博士は冷静に言った。<span class="speech">「クックの死は発作です。通信記録の解釈は恣意的すぎる」</span>`,
+    `アーミテッジ教授が困惑した顔をする。「確かに、それだけでは……」`,
+    `林博士は隙をついて走った。中央祭壇の方向へ。`
+  ],
+  choices:[
+    { text:'追いかける（戦闘判定）', target:'final_combat_check', skillCheck:{ skill:'戦闘', target:'end_best', fail:'end_cult' } },
+    { text:'逃げて脱出する', target:'end_bad' }
+  ]
+},
+
+ch5_confront_no_evidence:{
+  chapter:'第五章：真相',
+  title:'証拠不十分',
+  text:[
+    `[[NAME]]が林博士を告発しようとしたが、手元にはほとんど証拠がない。`,
+    `林博士は表情一つ変えずに言った。<br><span class="speech">「根拠のない中傷は困ります。いつからそのような妄想を？」</span>`,
+    `アーミテッジ教授さえ、困惑して[[NAME]]を止めようとした。`,
+    `その隙に——林博士は祭壇の奥へ消えた。床に響く、低い詠唱が聞こえてきた。`
+  ],
+  choices:[
+    { text:'それでも追う', target:'end_cult' },
+    { text:'全員を連れて脱出する', target:'end_bad' }
+  ]
+},
+
+final_combat_check:{ hidden:true, chapter:'', title:'', text:[], choices:[],
+  onEnter(){ triggerSkillCheck('戦闘','end_best','end_dead'); }
+},
+
+// ───── ENDINGS ─────
+end_best:{
+  chapter:'エンディング',
+  title:'真実エンド：光の残滓',
+  ending: 'good',
+  text:[
+    `林博士を取り押さえた。ナイフを奪い、床に組み伏せる。彼は観念したように笑った。`,
+    `<span class="speech">「遅い。もう遅い。あの方はもう半分目覚めておられる……」</span>`,
+    `しかし祭壇の光は、犯人が拘束された瞬間、静かに消えた。儀式は未完のまま終わった。`,
+    `[[NAME]]たちは林博士を連行し、廃墟の都市を後にした。徒歩で基地まで戻り、救助を待った。`,
+    `のちに林博士は「銀の夜明け」という邪悪なカルト組織のエージェントと判明した。クックの殺害と先行隊の失踪についても彼の関与が証明された。`,
+    `山脈は今もそこにある。都市も、壁画も、祭壇も。そして眠れる何かも——ただし、目覚めるには至らなかった。今は、まだ。`
+  ]
+},
+
+end_survival:{
+  chapter:'エンディング',
+  title:'生存エンド：逃走',
+  ending:'normal',
+  text:[
+    `林博士を追い詰める証拠は揃った。しかし今は戦闘ではなく、脱出を選んだ。`,
+    `全員を連れて都市を出る。林博士が追ってきたが、迷宮のような廃墟の中で撒くことに成功した。`,
+    `基地まで戻り、救助を呼ぶ。林博士は都市の中に消え、その後発見されることはなかった。`,
+    `事件は「行方不明」として処理された。[[NAME]]だけが真実を知っている——あの山脈の奥に、古代の都市があること。そして今もそこで、何かが眠り続けていることを。`
+  ]
+},
+
+end_bad:{
+  chapter:'エンディング',
+  title:'犯人逃亡エンド：不全',
+  ending:'bad',
+  text:[
+    `証拠が足りなかった。林博士は姿を消し、儀式が完成したかどうかも不明のまま。`,
+    `[[NAME]]たちはなんとか基地まで戻り、救助を呼んだ。しかし調査の結果、林博士の罪を立証する証拠は不十分とされた。`,
+    `事件は闇に葬られた。先行隊の失踪も未解決のまま。`,
+    `[[NAME]]は夜ごと、あの壁画の一節を夢に見る——「眠れる神は汝の血で目覚めん」。`
+  ]
+},
+
+end_insane:{
+  chapter:'エンディング',
+  title:'狂気エンド：理性の崩壊',
+  ending:'insane',
+  text:[
+    `正気度がゼロに達した瞬間、[[NAME]]の意識は奇妙な静寂に包まれた。`,
+    `恐怖が消えた。代わりに——深い、穏やかな闇。宇宙の彼方から響く、低い歌声。`,
+    `[[NAME]]は笑い始めた。仲間たちが何かを叫んでいるが、言葉の意味がわからない。`,
+    `のちに救助隊が発見した時、[[NAME]]はひとり祭壇の前に座り、壁画に向かって繰り返し同じ言葉を呟いていた。誰もその言語を知らない言葉を。`
+  ]
+},
+
+end_dead:{
+  chapter:'エンディング',
+  title:'死亡エンド：廃墟に消ゆ',
+  ending:'dead',
+  text:[
+    `林博士の刃が深く刺さった。それが南極の廃墟の中での、最後の感覚だった。`,
+    `何千万年も眠り続けた古代都市の石床に、[[NAME]]は横たわった。`,
+    `仲間たちは逃げた。それだけは確かだ。`,
+    `そして都市は再び、沈黙に包まれた。`
+  ]
+},
+
+end_cult:{
+  chapter:'エンディング',
+  title:'融合エンド：目覚め',
+  ending:'cult',
+  text:[
+    `林博士の儀式を止められなかった。`,
+    `祭壇が光り始め、都市全体が振動した。床の石が浮き上がり、壁の壁画が動き出したように見えた。`,
+    `アーミテッジ教授が叫んだ。<span class="speech">「逃げろ！今すぐ！」</span>`,
+    `都市から飛び出した時、背後で轟音がした。振り返ると——山脈の向こうに、巨大な影が立ち上がっていた。`,
+    `儀式は完成した。眠れる者が目覚めた。そしてその存在が最初に認識したのは、逃げ惑う人間たちの、小さな悲鳴だった。`
+  ]
+}
+
+};
+
+// ═══════════════════════════════════════════════
+// ENGINE
+// ═══════════════════════════════════════════════
+
+function showCharCreate(){
+  document.getElementById('title-screen').style.display='none';
+  document.getElementById('char-create-screen').style.display='block';
+}
+
+function selectProf(el){
+  document.querySelectorAll('.prof-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  G.prof = el.dataset.prof;
+  const prof = PROFESSIONS[G.prof];
+  const preview = document.getElementById('skill-preview');
+  const bars = document.getElementById('skill-bars');
+  preview.style.display = 'block';
+  bars.innerHTML = Object.entries(prof)
+    .filter(([k])=>k!=='label')
+    .map(([k,v])=>`
+    <div class="skill-row">
+      <span class="skill-name">${k}</span>
+      <div class="skill-bar"><div class="skill-fill" style="width:${v}%"></div></div>
+      <span class="skill-val">${v}</span>
+    </div>`).join('');
+}
+
+function startGame(){
+  const nameInput = document.getElementById('player-name').value.trim();
+  if(!nameInput){ alert('名前を入力してください'); return; }
+  if(!G.prof){ alert('職業を選択してください'); return; }
+  G.name = nameInput;
+  G.skills = {...PROFESSIONS[G.prof]};
+  delete G.skills.label;
+  document.getElementById('char-create-screen').style.display='none';
+  const gs = document.getElementById('game-screen');
+  gs.style.display='flex';
+  goScene('prologue');
+}
+
+function goScene(id){
+  // Check death/insanity first
+  if(G.san <= 0){ showEnding('end_insane'); return; }
+  if(G.hp <= 0){ showEnding('end_dead'); return; }
+
+  G.scene = id;
+  const scene = SCENES[id];
+  if(!scene){ console.error('Missing scene:', id); return; }
+
+  if(scene.onEnter){ scene.onEnter(); if(G.scene !== id) return; }
+  if(G.san <= 0){ showEnding('end_insane'); return; }
+  if(G.hp <= 0){ showEnding('end_dead'); return; }
+  if(scene.ending){ showEnding(id); return; }
+
+  document.getElementById('scene-chapter').textContent = scene.chapter || '';
+  document.getElementById('scene-title').textContent = scene.title || '';
+
+  // Render text
+  const textEl = document.getElementById('scene-text');
+  const rn = t => t.replace(/\[\[NAME\]\]/g, G.name);
+  textEl.innerHTML = (scene.text||[]).map(t=>`<p>${rn(t)}</p>`).join('');
+
+  // Render choices
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  (scene.choices||[]).forEach(c=>{
+    if(c.condition && !c.condition()){ return; }
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    if(c.skillCheck){ btn.className += ' skill-check'; btn.dataset.skill = c.skillCheck.skill+' 判定'; }
+    btn.textContent = c.text;
+    btn.onclick = ()=>{
+      if(c.skillCheck){
+        G._pendingSuccess = c.skillCheck.target;
+        G._pendingFail = c.skillCheck.fail;
+        triggerSkillCheck(c.skillCheck.skill, c.skillCheck.target, c.skillCheck.fail);
+      } else {
+        goScene(c.target);
+      }
+    };
+    choicesEl.appendChild(btn);
+  });
+
+  updateStatus();
+  window.scrollTo(0,0);
+}
+
+function addClue(id){
+  if(G.clues.has(id)) return;
+  G.clues.add(id);
+  updateStatus();
+  updateCluePanel();
+}
+
+function changeSan(delta){
+  G.san = Math.max(0, Math.min(G.sanMax, G.san + delta));
+  updateStatus();
+  if(delta < 0){
+    document.body.classList.add('san-effect');
+    setTimeout(()=>document.body.classList.remove('san-effect'), 600);
+  }
+}
+
+function changeHp(delta){
+  G.hp = Math.max(0, Math.min(G.hpMax, G.hp + delta));
+  updateStatus();
+}
+
+function updateStatus(){
+  document.getElementById('san-val').textContent = G.san;
+  document.getElementById('hp-val').textContent = G.hp;
+  document.getElementById('clue-val').textContent = G.clues.size;
+  document.getElementById('san-bar').style.width = (G.san/G.sanMax*100)+'%';
+  document.getElementById('hp-bar').style.width = (G.hp/G.hpMax*100)+'%';
+
+  const sanBar = document.getElementById('san-bar');
+  if(G.san <= 15) sanBar.style.background='#ff4040';
+  else if(G.san <= 30) sanBar.style.background='#ff8040';
+  else sanBar.style.background='var(--san-color)';
+}
+
+function toggleClues(){
+  const panel = document.getElementById('clue-panel');
+  panel.style.display = panel.style.display==='block' ? 'none' : 'block';
+}
+
+function updateCluePanel(){
+  const list = document.getElementById('clue-list');
+  if(G.clues.size === 0){
+    list.innerHTML='<p class="no-clues">まだ手がかりを発見していない。</p>';
+    return;
+  }
+  list.innerHTML = [...G.clues].map(id=>{
+    const c = CLUE_DATA[id];
+    return `<div class="clue-entry"><h4>${c.title}</h4><p>${c.body}</p></div>`;
+  }).join('');
+}
+
+// Skill Check
+function triggerSkillCheck(skillName, successScene, failScene){
+  const skillVal = G.skills[skillName] || 50;
+  const roll = Math.floor(Math.random()*100)+1;
+  const success = roll <= skillVal;
+
+  const overlay = document.getElementById('roll-overlay');
+  overlay.style.display='flex';
+  document.getElementById('roll-skill-text').textContent = `${skillName}: ${skillVal} | ロール: ${roll}`;
+
+  const dice = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let count = 0;
+  const anim = setInterval(()=>{
+    document.getElementById('roll-dice').textContent = dice[count%6];
+    count++;
+    if(count>10) clearInterval(anim);
+  },80);
+
+  setTimeout(()=>{
+    const resultEl = document.getElementById('roll-result');
+    if(success){
+      resultEl.textContent = '成功！';
+      resultEl.className = 'roll-result roll-success';
+    } else {
+      resultEl.textContent = '失敗……';
+      resultEl.className = 'roll-result roll-fail';
+    }
+    document.getElementById('roll-close-btn').onclick = ()=>{
+      overlay.style.display='none';
+      goScene(success ? successScene : failScene);
+    };
+  },900);
+}
+
+function showEnding(id){
+  const scene = SCENES[id];
+  if(!scene) return;
+
+  document.getElementById('game-screen').style.display='none';
+  const endScreen = document.getElementById('ending-screen');
+  endScreen.style.display='flex';
+  endScreen.className = `ending-${scene.ending||'normal'}`;
+
+  const typeMap = {
+    good:'GOOD ENDING', normal:'NORMAL ENDING',
+    bad:'BAD ENDING', dead:'DEAD ENDING',
+    insane:'INSANE ENDING', cult:'WORST ENDING'
+  };
+  document.getElementById('ending-type').textContent = typeMap[scene.ending||'normal']||'ENDING';
+  document.getElementById('ending-title').textContent = scene.title;
+  document.getElementById('ending-text').innerHTML = (scene.text||[]).map(t=>`<p>${t}</p>`).join('');
+  document.getElementById('ending-stats').innerHTML =
+    `<span>正気度: <strong>${G.san}</strong></span>
+     <span>体力: <strong>${G.hp}</strong></span>
+     <span>手がかり: <strong>${G.clues.size}/6</strong></span>`;
+}
+
+// Kickoff
+document.addEventListener('DOMContentLoaded', ()=>{ updateStatus(); });
+</script>
+</body>
+</html>
